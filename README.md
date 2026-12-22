@@ -1,12 +1,12 @@
-# JunimoServer
+# JunimoServer for GOG
 
-<!-- Project -->
+![Stardew Valley](https://img.shields.io/badge/Stardew%20Valley-v1.6.15-34D058?style=flat-square&colorA=18181B) [![Original project](https://img.shields.io/badge/Original%20project-JunimoServer-34D058?style=flat-square&colorA=18181B)](https://github.com/stardew-valley-dedicated-server/server) [![License: MIT](https://img.shields.io/badge/License-MIT-34D058?style=flat-square&colorA=18181B)](LICENSE)
 
-[![Latest Release](https://img.shields.io/github/v/release/stardew-valley-dedicated-server/server?label=Latest%20Release&style=flat-square&colorA=18181B)](https://github.com/stardew-valley-dedicated-server/server/releases/latest) [![Preview Build](https://img.shields.io/github/v/tag/stardew-valley-dedicated-server/server?filter=v*-preview*&label=Preview%20Build&style=flat-square&colorA=18181B)](https://hub.docker.com/r/sdvd/server/tags) ![Static Badge](https://img.shields.io/badge/Stardew%20Valley-v1.6.15-34D058?style=flat-square&colorA=18181B) [![CodeQL](https://img.shields.io/github/actions/workflow/status/stardew-valley-dedicated-server/server/codeql.yml?branch=master&label=CodeQL&style=flat-square&colorA=18181B)](https://github.com/stardew-valley-dedicated-server/server/actions/workflows/codeql.yml) [![E2E Tests](https://img.shields.io/endpoint?url=https%3A%2F%2Fpub-8b02482b459740d1b403ddbc47d0b817.r2.dev%2Fe2e%2Fmaster%2Fbadge.json&style=flat-square&colorA=18181B)](https://pub-8b02482b459740d1b403ddbc47d0b817.r2.dev/e2e/master/latest/index.html) [![Discord](https://img.shields.io/discord/947923329057185842?label=Discord&logo=discord&color=34D058&style=flat-square&colorA=18181B)](https://discord.gg/w23GVXdSF7)
+This is a fork of [JunimoServer](https://github.com/stardew-valley-dedicated-server/server), the [Stardew Valley](https://www.stardewvalley.net/) dedicated server created by [Julian Vallée](https://github.com/JulianVallee) and its contributors. It keeps your farm online 24/7 in Docker, without the game open on your computer.
 
-**JunimoServer** makes [Stardew Valley](https://www.stardewvalley.net/) multiplayer hosting simple and flexible. Host your farm anytime, anywhere — on your local machine, a VPS, or a dedicated server.
+The server is their work. This fork only adds support for the **GOG version** of the game, so you can host without Steam. Players join with an invite code, from GOG or Steam.
 
-This open-source project enables 24/7 multiplayer farms without needing to keep the game running on your machine. Players can connect at any time without requiring you to be online. With customizable settings, automated backups, and support for larger farms, JunimoServer makes multiplayer management easier than ever.
+> **Note:** This fork is unofficial. If something about GOG does not work, please don't report it to the original project.
 
 ### Table of Contents
 
@@ -15,19 +15,25 @@ This open-source project enables 24/7 multiplayer farms without needing to keep 
 <!-- toc -->
 
 - [Features](#features)
-- [Quick start](#quick-start)
-    - [Prerequisites](#prerequisites)
-    - [Getting started](#getting-started)
-    - [Updating to a new version](#updating-to-a-new-version)
-    - [Using preview releases](#using-preview-releases)
+- [Set up the GOG server](#set-up-the-gog-server)
+    - [What you need](#what-you-need)
+    - [1. Download this project](#1-download-this-project)
+    - [2. Add the game](#2-add-the-game)
+    - [3. Add the GOG login](#3-add-the-gog-login)
+    - [4. Create the settings file](#4-create-the-settings-file)
+    - [5. Start the server](#5-start-the-server)
+    - [6. Get the invite code](#6-get-the-invite-code)
+- [Everyday use](#everyday-use)
+- [If something goes wrong](#if-something-goes-wrong)
+- [What was tested](#what-was-tested)
+- [Steam version](#steam-version)
 - [Documentation](#documentation)
-- [Support](#support)
+- [Credits](#credits)
+- [Support the author](#support-the-author)
 
 <!-- tocstop -->
 
 ## Features
-
-JunimoServer gives you everything you need to host Stardew Valley:
 
 - **Always-On Hosting**: Keep your farm running 24/7 without needing to leave the game open.
 - **Easy Management**: Control your server through a simple, web-based interface with admin capabilities.
@@ -36,104 +42,173 @@ JunimoServer gives you everything you need to host Stardew Valley:
 - **Fully Customizable**: Change game modes, tweak settings, and optimize performance to fit your needs.
 - **Mod-Friendly**: Supports SMAPI mods to enhance your Stardew Valley experience with customizations and extra content.
 
-## Quick start
+## Set up the GOG server
 
-### Prerequisites
+### What you need
 
-- **Docker**: Install [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Windows/Mac) or [Docker Engine](https://docs.docker.com/engine/install/) (Linux)
-- **Steam account**: A Steam account that owns Stardew Valley (required to download game files)
+- **Docker** with Compose 2.24 or newer: [Docker Desktop](https://www.docker.com/products/docker-desktop/) on Windows and macOS, or [Docker Engine](https://docs.docker.com/engine/install/) on Linux.
+- **[Git](https://git-scm.com/downloads)**, to download this project.
+- **The Linux installer of Stardew Valley 1.6** from your GOG library. You need the Linux one even on Windows, because the server runs on Linux inside Docker.
+- **A GOG account for the server.** You can't play with this same account: GOG answers that the lobby is full. Each player needs another account, from GOG or Steam.
+- **[Heroic Games Launcher](https://heroicgameslauncher.com/)**, to sign in to GOG once.
 
-### Getting started
-
-1. **Create Configuration**:
-
-    Create a new server folder with the config files:
-
-    ```sh
-    curl -fsSL https://docs.junimoserver.com/install.sh | bash
-    cd junimoserver
-    ```
-
-    On Windows: `powershell -c "irm https://docs.junimoserver.com/install.ps1 | iex"`, then `cd junimoserver`.
-
-    Then edit `.env` and configure your server. Here is a minimal example:
-
-    ```sh
-    # Steam Account Details (required for downloading the game server)
-    STEAM_USERNAME=""
-    STEAM_PASSWORD=""
-
-    # VNC Server (for web-based administration access)
-    VNC_PASSWORD=""
-
-    # HTTP API key (the server won't start until VNC_PASSWORD and API_KEY are set)
-    API_KEY=""
-    ```
-
-2. **First-Time Setup**:
-
-    Run the interactive setup to authenticate with Steam:
-
-    ```sh
-    docker compose run --rm -it steam-auth setup
-    ```
-
-    This will prompt you for Steam Guard authentication if enabled on your account, and downloads the game files. Once Steam can log in without prompts, a fresh server downloads the game files itself on first start.
-
-3. **Start the Server**:
-
-    To start the server as a background process, run `docker compose up -d`.
-
-    To see logs, run `docker compose logs -f`.
-
-4. **Stop the Server**:
-
-    To save and stop the server, run `docker compose down`.
-
-    Your save files and Steam session are stored in Docker volumes (`saves` and `steam-session`) and persist across restarts.
-
-### Updating to a new version
-
-When a new version is released, run the same script from your server folder:
+### 1. Download this project
 
 ```sh
-curl -fsSL https://docs.junimoserver.com/install.sh | bash
+git clone https://github.com/karensnb/JunimoServer_GoG.git
+cd JunimoServer_GoG
+mkdir gog-game
+mkdir gog-auth
+mkdir mods
 ```
 
-On Windows: `powershell -c "irm https://docs.junimoserver.com/install.ps1 | iex"`
+When you finish the next steps, the folder will have these files:
 
-This pulls the new image and installs the matching `docker-compose.yml`, then asks before restarting to apply it; a run with no terminal (or with `NO_TTY=1`) restarts automatically. Your `.env`, saves, and settings are untouched. Keep your own compose changes in a `docker-compose.override.yml` (see [Upgrading](https://docs.junimoserver.com/admins/operations/upgrading)).
+```text
+JunimoServer_GoG/
+├── gog-game/
+│   └── stardew_valley_....sh
+├── gog-auth/
+│   └── auth.json
+├── mods/
+└── .env
+```
 
-### Using preview releases
+### 2. Add the game
 
-> **Note:** JunimoServer is under heavy development. If the `latest` release isn't working for you, try the preview release; it often contains fixes that haven't been officially released yet. As the project matures, `latest` releases will become more reliable.
+1. Open your library on [gog.com](https://www.gog.com/) and choose Stardew Valley.
+2. Download the offline installer for **Linux**. The file name looks like `stardew_valley_1_6_15_....sh`.
+3. Put the file in the `gog-game` folder. You don't need to run it.
 
-Preview builds are published automatically with every code change. To use a preview release, add this to your `.env` file:
+Keep only one installer in the folder.
+
+### 3. Add the GOG login
+
+1. Open Heroic and sign in to GOG with the **server's account**.
+2. Find the `auth.json` file that Heroic created:
+
+    | System | Location |
+    |--------|----------|
+    | Windows | `%APPDATA%\heroic\gog_store\auth.json` |
+    | macOS | `~/Library/Application Support/heroic/gog_store/auth.json` |
+    | Linux | `~/.config/heroic/gog_store/auth.json` |
+    | Linux (Flatpak) | `~/.var/app/com.heroicgameslauncher.hgl/config/heroic/gog_store/auth.json` |
+
+3. Copy it to the `gog-auth` folder.
+
+> **Warning:** `auth.json` gives access to your GOG account. Never share it or upload it anywhere. Git ignores the `gog-auth` and `gog-game` folders.
+
+### 4. Create the settings file
+
+Copy `.env.example` to a new file named `.env`:
 
 ```sh
-# Use the latest preview build
-IMAGE_VERSION=preview
+cp .env.example .env
 ```
 
-To switch back to `latest`, remove the line or set it to `latest`:
+Open `.env` and add these lines at the end. Use your own long password for `API_KEY`.
+
+On Linux:
 
 ```sh
-IMAGE_VERSION=latest
+COMPOSE_FILE=docker-compose.gog-linux.yml
+API_KEY=change_this_to_a_long_password
 ```
 
-After changing the version, run the update command above. It pulls the matching image and `docker-compose.yml` for whichever `IMAGE_VERSION` you set (`latest`, `preview`, or pinned).
+On Windows and macOS:
 
-You can also pin to a specific version (e.g., `IMAGE_VERSION=1.0.0` or `IMAGE_VERSION=1.1.0-preview.3`). Check [Docker Hub](https://hub.docker.com/r/sdvd/server/tags) for available tags.
+```sh
+COMPOSE_FILE=docker-compose.gog.yml
+API_KEY=change_this_to_a_long_password
+```
+
+Leave `STEAM_USERNAME` and `STEAM_PASSWORD` empty. To see the server's screen in the browser at `http://localhost:5800`, also fill in `VNC_PASSWORD` (up to 8 characters).
+
+### 5. Start the server
+
+```sh
+docker compose up -d --build
+```
+
+The first start takes a few minutes, because it builds the server and copies the game.
+
+### 6. Get the invite code
+
+```sh
+docker compose exec server gog-doctor
+```
+
+This command checks the connection and shows the invite code, which starts with **G**. Its messages are in Portuguese.
+
+In the game, players choose **Co-op**, then **Enter Invite Code**, and type it.
+
+## Everyday use
+
+| What you want | What to do |
+|---------------|------------|
+| See the invite code | `docker compose exec server gog-doctor` |
+| See the logs | `docker compose logs -f` |
+| Restart | `docker compose restart` |
+| Stop | `docker compose down` |
+| Add mods | Copy them to `mods` and restart. Players need the same content mods. |
+| Update this project | `git pull`, then `docker compose up -d --build` |
+| Update the game | Replace the installer in `gog-game`, run `docker compose down`, then `docker compose up -d --build` |
+
+The game saves when the day ends, so sleep in the game before you stop the server. Your farm is stored in a Docker volume. **Don't use `docker compose down -v`, because it deletes the farm.**
+
+Don't add Always On Server, AutoLoadGame or Unlimited Players. JunimoServer already does what they do.
+
+## If something goes wrong
+
+Run `docker compose exec server gog-doctor` first. It shows which step failed and why.
+
+| Problem | Reason | Solution |
+|---------|--------|----------|
+| The invite code stopped working | The server reconnected to GOG and the code changed | Get the new code with `gog-doctor` |
+| GOG refuses the login | The login in `auth.json` expired | Sign in again in Heroic, copy the new `auth.json` and restart |
+| Nothing happens when you enter the code | You are using the server's own GOG account | Use another GOG or Steam account |
+| The server says the game is missing or incomplete | The installer is for Windows, or the download is damaged | Download the Linux installer again |
+
+The server reconnects by itself when the internet or the GOG connection fails.
+
+More details are in the [GOG guide](docs/admins/quick-start/gog.md).
+
+## What was tested
+
+With Stardew Valley 1.6.15 and Docker on Linux:
+
+- Signing in to GOG, opening the lobby and getting the invite code.
+- A Steam player joining with the G code, with mods, on the same computer as the server.
+- Reconnecting after the GOG connection failed.
+
+Not tested yet: Docker on Windows and macOS, players on another network, and players using a second GOG account.
+
+## Steam version
+
+If you own the game on Steam, use the [original project](https://github.com/stardew-valley-dedicated-server/server). It is ready to install and has its own [setup guide](https://docs.junimoserver.com/admins/quick-start/installation).
 
 ## Documentation
 
-Explore the [full documentation](https://docs.junimoserver.com/) to get started. Here's what you'll find:
+The original documentation also applies to this fork, except for the installation, updates and Steam login. Explore the [full documentation](https://docs.junimoserver.com/) to get started. Here's what you'll find:
 
 - **[Getting Started](https://docs.junimoserver.com/admins/quick-start/installation):** Step-by-step instructions on setting up and managing your server.
 - **[Server Guide](https://docs.junimoserver.com/players/):** Learn how to use and manage your server.
 - **[Community](https://docs.junimoserver.com/community/getting-help):** Find out how to get involved and get help.
 
-## Support
+## Credits
+
+- **[JunimoServer](https://github.com/stardew-valley-dedicated-server/server)**, by [Julian Vallée](https://github.com/JulianVallee) and [contributors](https://github.com/stardew-valley-dedicated-server/server/graphs/contributors). All the server features come from this project.
+- **junimohost**, whose earlier work is also credited in the [license](LICENSE).
+- **[Comet](https://github.com/imLinguin/comet)**, by [imLinguin](https://github.com/imLinguin), which connects the game to GOG without GOG Galaxy.
+- **[Heroic Games Launcher](https://heroicgameslauncher.com/)**, used for the GOG login.
+- **[SMAPI](https://smapi.io/)**, which loads the mods.
+- **[Stardew Valley](https://www.stardewvalley.net/)**, by ConcernedApe. This project does not include the game. Please buy it.
+
+This project uses the [MIT license](LICENSE), the same as the original.
+
+## Support the author
+
+These links go to the author of the original project.
 
 JunimoServer is free and open-source, maintained in spare time. If it keeps your farm running and you'd like to give something back, donations help cover **server/hosting costs** and **development time** — entirely optional, always appreciated. 🌱
 
