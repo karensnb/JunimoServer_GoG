@@ -554,7 +554,7 @@ public class SaveImportService : ModService
     // ── Small read-only helpers ──────────────────────────────────────────────────────
 
     private static bool IsLanServer() =>
-        string.IsNullOrEmpty(Environment.GetEnvironmentVariable("STEAM_AUTH_URL"));
+        !Env.IsGog && string.IsNullOrEmpty(Environment.GetEnvironmentVariable("STEAM_AUTH_URL"));
 
     private static string? TryReadPlayerName(string mainFile)
     {

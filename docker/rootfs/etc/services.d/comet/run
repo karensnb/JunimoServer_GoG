@@ -1,0 +1,43 @@
+#!/bin/bash
+
+# Starts Comet, which connects the game to GOG.
+# It must run in this container because the game looks for it on 127.0.0.1.
+set -uo pipefail
+
+AUTH_FILE=/gog-auth/auth.json
+RUN_DIR=/tmp/comet
+LOG="${RUN_DIR}/comet.log"
+RETRY_SECONDS=15
+
+# Comet only looks for the login inside $HOME.
+mkdir -p "${RUN_DIR}/.config/heroic" /data/comet
+ln -sfn /gog-auth "${RUN_DIR}/.config/heroic/gog_store"
+[ -f "${LOG}" ] && [ "$(stat -c %s "${LOG}")" -gt 1048576 ] && mv -f "${LOG}" "${LOG}.old"
+
+# Hide login tokens, because Comet prints them on errors.
+redact() {
+    sed -uE 's/((token|secret|code|session_id)=)[^& "]+/\1<hidden>/Ig; s/[A-Za-z0-9_-]{60,}/<hidden>/g'
+}
+exec > >(redact | tee -a "${LOG}") 2>&1
+
+give_up() {
+    echo "ERROR: $1"
+    sleep "${RETRY_SECONDS}" # then try again
+    exit 1
+}
+
+[ -e "${AUTH_FILE}" ] || give_up "no auth.json in the gog-auth folder: the server cannot sign in to GOG."
+[ -r "${AUTH_FILE}" ] || give_up "auth.json exists but user $(id -u) cannot read it. Set USER_ID in .env to the owner of the file."
+grep -q '"refresh_token"' "${AUTH_FILE}" || give_up "auth.json holds no GOG login. Sign in to GOG in Heroic and copy the file again."
+
+# Wait for the internet, because Comet crashes without it.
+waited=0
+until getent ahostsv4 auth.gog.com > /dev/null; do
+    [ $((waited % 30)) -eq 0 ] && echo "Waiting for the network: auth.gog.com does not resolve yet (${waited}s)."
+    sleep 3
+    waited=$((waited + 3))
+done
+
+export HOME="${RUN_DIR}" XDG_CONFIG_HOME="${RUN_DIR}/.config" XDG_DATA_HOME=/data
+export RUST_LOG="${COMET_LOG:-info}"
+exec /opt/comet/comet --from-heroic --username "${GOG_USERNAME:-JunimoServer}"

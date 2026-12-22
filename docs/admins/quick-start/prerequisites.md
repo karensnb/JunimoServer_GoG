@@ -24,7 +24,7 @@ Use `docker compose` (V2), not `docker-compose` (V1). [Install Docker](https://d
 
 ## Steam Account
 
-A Steam account that owns Stardew Valley. Credentials are only used locally to download game files.
+A Steam account that owns Stardew Valley. Credentials are only used locally to download game files. If you own the game on GOG instead, follow [GOG Setup](/admins/quick-start/gog).
 
 ::: warning Use a Dedicated Steam Account
 **Do not use the same Steam account for both the server and your game client.** Steam only allows one active session per account. If the same account is used for the server and a player's client, Steam will log the server out, causing "Connection Failed" for all subsequent reconnect attempts — even with a valid, unchanged invite code.

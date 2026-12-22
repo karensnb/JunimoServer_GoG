@@ -33,6 +33,18 @@ These must be set for the server to function:
 | `STEAM_KEEP_LANGUAGES` | Comma-separated language codes whose fonts to keep in the game download (e.g. `ru-RU,ja-JP`); empty keeps English only | (English only) |
 | `VERBOSE_LOGGING` | Override verbose logging setting | - |
 
+## GOG Variables
+
+Only used by `docker-compose.gog.yml` and `docker-compose.gog-linux.yml`, see [GOG Setup](/admins/quick-start/gog).
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `GOG_USERNAME` | Name Comet reports for the account; sign-in does not depend on it | `JunimoServer` |
+| `GOG_GAME_DIR` | Folder with the Linux GOG installer or an installed copy | `./gog-game` |
+| `GOG_AUTH_DIR` | Folder with Heroic's `auth.json` | `./gog-auth` |
+| `GALAXY_PORT_MIN`, `GALAXY_PORT_MAX` | UDP range the Galaxy SDK is confined to and that is published (Linux file only) | `24700`, `24731` |
+| `COMET_LOG` | Comet's log level | `info` |
+
 ## Security Variables
 
 | Variable | Description | Default |

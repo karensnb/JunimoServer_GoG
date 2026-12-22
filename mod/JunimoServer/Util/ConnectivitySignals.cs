@@ -2,7 +2,7 @@ using System;
 
 namespace JunimoServer.Util;
 
-/// <summary>Galaxy lobby state. The accessor reports null (not a member) when Steam auth isn't configured.</summary>
+/// <summary>Galaxy lobby state. The accessor reports null (not a member) when no sign-in is configured.</summary>
 public enum GalaxyLobbyState
 {
     Down,
@@ -10,7 +10,7 @@ public enum GalaxyLobbyState
     Connected,
 }
 
-/// <summary>Steam GameServer session state.</summary>
+/// <summary>Steam GameServer session state. Null on the GOG version.</summary>
 public enum SteamSessionState
 {
     Lost,

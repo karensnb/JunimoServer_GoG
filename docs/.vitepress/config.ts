@@ -200,6 +200,7 @@ export default withMermaid(
                             { text: "Overview", link: "/admins/" },
                             { text: "Prerequisites", link: "/admins/quick-start/prerequisites" },
                             { text: "Installation", link: "/admins/quick-start/installation" },
+                            { text: "GOG Setup", link: "/admins/quick-start/gog" },
                         ],
                     },
                     {

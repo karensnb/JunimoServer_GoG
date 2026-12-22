@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Net;
 using System.Threading.Tasks;
+using JunimoServer.Services.Auth;
 using JunimoServer.Services.SteamGameServer;
 using JunimoServer.Shared;
 using StardewModdingAPI;
@@ -103,11 +104,15 @@ public static class ServerBanner
         var lines = new List<string>();
 
         // Steam GameServer (relay) status
-        if (SteamGameServerService.IsInitialized)
+        if (Env.IsGog)
+        {
+            lines.Add("- Steam relay: not used (GOG build)");
+        }
+        else if (SteamGameServerService.IsInitialized)
         {
             // Masked: the Steam ID identifies the hosting Steam account and the banner
             // is captured into the public report.
-            var steamId = SteamGameServerService.ServerSteamId.m_SteamID;
+            var steamId = SteamGameServerService.ServerSteamId64;
             lines.Add($"✓ Steam relay: {ChatRedaction.MaskValue(steamId.ToString())}");
         }
         else
@@ -115,8 +120,16 @@ public static class ServerBanner
             lines.Add("⏳ Steam relay: initializing...");
         }
 
-        // Galaxy is always enabled (default game networking)
-        lines.Add("✓ Galaxy P2P: enabled");
+        // On the GOG version, say when it is not connected yet.
+        if (Env.IsGog && GalaxyAuthService.GalaxyLobby != GalaxyLobbyState.Connected)
+        {
+            lines.Add("⏳ GOG Galaxy: not connected yet (run gog-doctor if this persists)");
+        }
+        else
+        {
+            // Galaxy is always enabled (default game networking)
+            lines.Add("✓ Galaxy P2P: enabled");
+        }
 
         return lines;
     }

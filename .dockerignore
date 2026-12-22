@@ -13,6 +13,10 @@ logs
 .env.*
 !.env.example
 
+# GOG game files and login
+gog-game/
+gog-auth/
+
 # Git files
 .github/
 .gitattributes

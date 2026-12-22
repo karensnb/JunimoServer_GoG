@@ -1,4 +1,5 @@
 using System;
+using JunimoServer.Util;
 
 namespace JunimoServer;
 
@@ -18,6 +19,13 @@ internal class Env
         : "production";
 
     public static bool IsTest => SdvdEnv == "test";
+
+    // Game version in use: steam or gog.
+    public static readonly GameStore GameStore = GameStoreSetting.Parse(
+        Environment.GetEnvironmentVariable(GameStoreSetting.EnvVar)
+    );
+
+    public static bool IsGog => GameStore == GameStore.Gog;
 
     public static readonly bool EnableModIncompatibleOptimizations = ParseBool(
         "ENABLE_MOD_INCOMPATIBLE_OPTIMIZATIONS",

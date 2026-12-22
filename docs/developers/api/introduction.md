@@ -46,7 +46,7 @@ Each endpoint page in this reference says whether it needs the key. Health, stat
 | `reconnecting` | The multiplayer session is recovering |
 | `starting` | The session is starting up; the lobby is still forming |
 | `steamSessionDown` | The Steam session is not up, so there is no code yet |
-| `inviteUnavailable` | Invite codes are not configured on this server (`STEAM_AUTH_URL` unset) |
+| `inviteUnavailable` | Invite codes are not configured on this server (`STEAM_AUTH_URL` unset and not the [GOG build](/admins/quick-start/gog)) |
 
 The value is present whenever the mod answers `/status`; the mod's `invitecode` and `info` replies, the Discord bot, and the status widget all show the same state.
 

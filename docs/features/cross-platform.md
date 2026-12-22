@@ -8,6 +8,8 @@ One invite code serves both platforms. It starts with "S" (e.g., `S1234567890ABC
 
 The code appears a few seconds after the server starts, as soon as the Galaxy lobby exists; GOG players can join it right away, and Steam players a moment later, once the Steam relay is ready. The status page, the Discord bot, and the in-game `!invitecode` command show the code with its [connection status](/admins/operations/public-status#invite-code-status), for example `GOG ready · Steam connecting…` in that window.
 
+A server running the [GOG build](/admins/quick-start/gog) has no Steam relay. Its code starts with "G" and every player joins through Galaxy P2P.
+
 ## Connection Reliability
 
 | Platform | Success Rate | Notes |

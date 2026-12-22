@@ -45,9 +45,10 @@ export interface ServerStatus extends StatusSignals {
     inviteCode: string | null;
     /** Whether Steam clients can join using the code yet (the Galaxy lobby carries the relay stamp). */
     steamRelayReady: boolean;
-    /** Null when Steam auth isn't configured. */
+    /** Null when no sign-in is configured. */
     galaxyLobbyState: GalaxyLobbyState | null;
-    steamSessionState: SteamSessionState;
+    /** Null on the GOG version. */
+    steamSessionState: SteamSessionState | null;
     /** Null when Steam auth isn't configured. */
     authReadiness: AuthReadiness | null;
     connectionStatusCode: ConnectionStatusCode;
