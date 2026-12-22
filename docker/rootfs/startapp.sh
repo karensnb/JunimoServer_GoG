@@ -15,6 +15,17 @@ STEAM_SDK_DIR="${HOME}/.steam/sdk64"
 # up front, so the executable exists (zero-filled) mid-download — launching on it would run a
 # half-downloaded game. StardewValleyAppId is 413150 (see tools/steam-service/Program.cs).
 GAME_DOWNLOAD_MARKER="${GAME_DEST_DIR}/.download-manifest-413150"
+# steam or gog
+GAME_STORE="${GAME_STORE:-steam}"
+GAME_STORE="${GAME_STORE,,}"
+if [ "${GAME_STORE}" != "${SDVD_IMAGE_GAME_STORE:-${GAME_STORE}}" ]; then
+    echo "ERROR: this image was built for GAME_STORE=${SDVD_IMAGE_GAME_STORE}, but GAME_STORE is set to '${GAME_STORE}'." >&2
+    echo "Remove GAME_STORE from the server's environment, or rebuild with: --build-arg GAME_STORE=${GAME_STORE}" >&2
+    exit 1
+fi
+if [ "${GAME_STORE}" = "gog" ]; then
+    GAME_DOWNLOAD_MARKER="${GAME_DEST_DIR}/.gog-import"
+fi
 API_PORT="${API_PORT:-8080}"
 # Lifecycle phase served on the API port until the mod takes over:
 # "downloading" | "validating" | "starting".
@@ -230,6 +241,28 @@ wait_for_content_validation() {
     return 0
 }
 
+init_stardew_gog() {
+    if ! /opt/gog/import-game.sh /gog-game "${GAME_DEST_DIR}"; then
+        print_error "The GOG game files could not be imported, see the message above"
+        exit 1
+    fi
+    echo "starting" > "${PHASE_FILE}"
+}
+
+# Give Comet time to start. The mod tries again later if it is not ready.
+wait_for_comet() {
+    local _
+    echo "Waiting for the GOG Galaxy service (comet) on 127.0.0.1:9977..."
+    for _ in {1..30}; do
+        if nc -z 127.0.0.1 9977 2>/dev/null; then
+            echo "GOG Galaxy service is up"
+            return 0
+        fi
+        sleep 1
+    done
+    echo "WARNING: comet did not answer, invite codes will not work until it does (run gog-doctor to find out why)."
+}
+
 init_stardew() {
     local STEAM_AUTH_GAME_DIR="/data/game"
 
@@ -398,8 +431,12 @@ echo "Initializing SMAPI..."
 start_phase_responder
 init_xauthority
 init_display_settings
-init_stardew
-init_steam_sdk
+if [ "${GAME_STORE}" = "gog" ]; then
+    init_stardew_gog
+else
+    init_stardew
+    init_steam_sdk
+fi
 init_smapi
 clear_smapi_marker_prompts
 # init_patch_dll # This seems to strip debug symbols from SDV, so currently disabled to avoid issues in Space Core mod
@@ -427,6 +464,9 @@ mkfifo "${INPUT_FIFO}"
 # The FIFO only delivers newline-terminated lines, so prompts that read a raw keystroke
 # (Console.ReadKey: crash/update markers, PressAnyKeyToExit) cannot be answered here. They are
 # prevented upstream in clear_smapi_marker_prompts.
+if [ "${GAME_STORE}" = "gog" ]; then
+    wait_for_comet
+fi
 echo "Starting SMAPI..."
 script -q -f --return -c "tail -f \"${INPUT_FIFO}\" | \"${SMAPI_EXECUTABLE}\"" "${LOG_FILE}" &
 SMAPI_PID=$!

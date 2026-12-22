@@ -13,6 +13,7 @@ namespace JunimoServer.Util;
 /// Steam relay, which only works once that stamp lands (<see cref="GalaxyAuthService.SteamLobbyPublished"/>).
 /// The S-code is therefore universal; the G-code is never exposed, since a Steam player who used it
 /// would join over Galaxy P2P and get a farmhand their Steam identity never sees again.
+/// The GOG version has no Steam lobby, so it uses the G-code for everyone.
 /// </summary>
 public static class InviteCodes
 {
@@ -32,11 +33,15 @@ public static class InviteCodes
     /// The one code to hand out to players: the universal S-code, shown whenever a Galaxy lobby exists
     /// (independent of the Steam-relay stamp). GOG players join it immediately; Steam players retry
     /// until <see cref="GalaxyAuthService.SteamLobbyPublished"/> (surfaced separately as
-    /// <c>steamRelayReady</c>). Null before the lobby exists; the G-code is never exposed. A code that
+    /// <c>steamRelayReady</c>). Null before the lobby exists; the GOG version uses the G-code. A code that
     /// occasionally can't connect for a few seconds is more consistent for players than one that
     /// vanishes on a Steam hiccup.
     /// </summary>
-    public static string Joinable => Base == null ? null : GalaxyNetHelper.SteamInvitePrefix + Base;
+    public static string Joinable =>
+        Base == null
+            ? null
+            : (Env.IsGog ? GalaxyNetHelper.GalaxyInvitePrefix : GalaxyNetHelper.SteamInvitePrefix)
+                + Base;
 
     /// <summary>
     /// Whether <paramref name="joinable"/> (a snapshot of <see cref="Joinable"/>) is usable and by

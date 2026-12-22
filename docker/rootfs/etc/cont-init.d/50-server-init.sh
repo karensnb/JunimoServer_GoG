@@ -13,6 +13,9 @@ GROUP_ID="${GROUP_ID:-1000}"
 # exists. The saves volume normally mounts inside it, but not every deployment mounts one.
 mkdir -p "${XDG_CONFIG_HOME:-/config/xdg/config}"
 
+# MultiSave crashes if this folder is missing on the first start.
+mkdir -p "${XDG_CONFIG_HOME:-/config/xdg/config}/StardewValley/Saves"
+
 # Take ownership of everything the app writes: the game volume (also written by the steam-auth
 # sidecar), the image-baked Mods, the settings/diagnostics bind mounts, and the saves volume
 # nested under /config. Fresh Docker volumes and COPYed image dirs start root-owned, so this

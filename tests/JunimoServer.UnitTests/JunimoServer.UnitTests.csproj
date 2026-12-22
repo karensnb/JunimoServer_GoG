@@ -13,6 +13,7 @@
   <ItemGroup>
     <Compile Include="../../mod/JunimoServer/Util/ConnectivitySignals.cs" Link="Mod/ConnectivitySignals.cs" />
     <Compile Include="../../mod/JunimoServer/Util/ConnectionStatus.cs" Link="Mod/ConnectionStatus.cs" />
+    <Compile Include="../../mod/JunimoServer/Util/GameStore.cs" Link="Mod/GameStore.cs" />
   </ItemGroup>
 
   <ItemGroup>

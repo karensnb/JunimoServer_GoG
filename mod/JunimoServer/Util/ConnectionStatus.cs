@@ -14,12 +14,13 @@ public static class ConnectionStatus
     /// is recovering; otherwise the relay stamp decides between usable-by-all and GOG-only. Without a
     /// code, a null lobby means Steam auth isn't configured, the Steam session is checked first (it is
     /// upstream of the lobby), and a recovering lobby is distinguished from one still forming.
+    /// On the GOG version only the lobby counts.
     /// </summary>
     public static ConnectionStatusCode Compute(
         bool codePresent,
         bool relayReady,
         GalaxyLobbyState? galaxy,
-        SteamSessionState steam
+        SteamSessionState? steam
     )
     {
         if (codePresent)
@@ -27,6 +28,10 @@ public static class ConnectionStatus
             if (galaxy != GalaxyLobbyState.Connected)
             {
                 return ConnectionStatusCode.Reconnecting;
+            }
+            if (steam == null)
+            {
+                return ConnectionStatusCode.Ready;
             }
             if (!relayReady)
             {
@@ -40,7 +45,7 @@ public static class ConnectionStatus
         {
             return ConnectionStatusCode.InviteUnavailable;
         }
-        if (steam != SteamSessionState.Connected)
+        if (steam == SteamSessionState.Lost)
         {
             return ConnectionStatusCode.SteamSessionDown;
         }

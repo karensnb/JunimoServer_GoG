@@ -14,6 +14,23 @@
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     </PropertyGroup>
 
+    <!-- Game version to build for: steam or gog. The GOG version leaves out the Steam files. -->
+    <PropertyGroup>
+        <GameStore Condition="'$(GameStore)' == ''">steam</GameStore>
+        <DefineConstants Condition="'$(GameStore)' == 'gog'">$(DefineConstants);GOG_BUILD</DefineConstants>
+    </PropertyGroup>
+
+    <ItemGroup Condition="'$(GameStore)' == 'gog'">
+        <Compile Remove="**\*.Steam.cs"/>
+        <Compile Remove="Services\SteamGameServer\SteamGameServerNetServer.cs"/>
+        <Compile Remove="Services\SteamGameServer\SteamGameServerNetworkingService.cs"/>
+    </ItemGroup>
+
+    <Target Name="CheckGameStore" BeforeTargets="BeforeBuild">
+        <Error Condition="'$(GameStore)' != 'steam' AND '$(GameStore)' != 'gog'"
+               Text="GameStore must be &quot;steam&quot; or &quot;gog&quot;, got &quot;$(GameStore)&quot;."/>
+    </Target>
+
     <!-- Debug settings -->
     <PropertyGroup Condition="'$(Configuration)'=='Debug'">
         <DebugType>portable</DebugType>
@@ -60,7 +77,7 @@
             <HintPath>$(GamePath)\GalaxyCSharp.dll</HintPath>
             <Private>false</Private>
         </Reference>
-        <Reference Include="Steamworks.NET">
+        <Reference Include="Steamworks.NET" Condition="'$(GameStore)' == 'steam'">
             <HintPath>$(GamePath)\Steamworks.NET.dll</HintPath>
             <Private>false</Private>
         </Reference>

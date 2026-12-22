@@ -1,0 +1,5 @@
+#!/bin/sh
+
+# Comet only runs on the GOG version.
+store="$(echo "${GAME_STORE:-steam}" | tr '[:upper:]' '[:lower:]')"
+if [ "${store}" = "gog" ]; then echo "false"; else echo "true"; fi

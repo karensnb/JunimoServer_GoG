@@ -52,7 +52,7 @@ features:
 
     - icon: <animated-icon name="Solution" />
       title: Self-Hosted
-      details: Full control and privacy. Requires a Steam copy of Stardew Valley.
+      details: Full control and privacy. Requires a copy of Stardew Valley on Steam or GOG.
 
     - icon: <animated-icon name="Setup" />
       title: Open Source

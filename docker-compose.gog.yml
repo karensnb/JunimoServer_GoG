@@ -1,0 +1,39 @@
+# GOG server for Windows and macOS. On Linux use docker-compose.gog-linux.yml.
+# Needs Docker Compose 2.24 or newer.
+
+services:
+  server:
+    extends:
+      file: docker-compose.yml
+      service: server
+    # Built here because the published image is for the Steam version.
+    image: junimoserver-gog:local
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args:
+        GAME_STORE: gog
+        BUILD_CONFIGURATION: Release
+      additional_contexts:
+        gog-game: ${GOG_GAME_DIR:-./gog-game}
+    # Players join through GOG, so the game ports stay closed.
+    ports: !override
+      - "${PUBLIC_HOST:+127.0.0.1:}${VNC_PORT:-5800}:5800"
+      - "${PUBLIC_HOST:+127.0.0.1:}${API_PORT:-8080}:${API_PORT:-8080}"
+    environment:
+      - GAME_STORE=gog
+      - STEAM_AUTH_URL=
+      - GOG_USERNAME
+      - COMET_LOG
+    volumes:
+      - game-data-gog:/data/game
+      - comet-data:/data/comet
+      - ${GOG_GAME_DIR:-./gog-game}:/gog-game:ro
+      - ${GOG_AUTH_DIR:-./gog-auth}:/gog-auth:ro
+      - ./mods:/data/Mods/extra
+    depends_on: !reset {}
+
+volumes:
+  game-data-gog:
+  comet-data:
+  saves:

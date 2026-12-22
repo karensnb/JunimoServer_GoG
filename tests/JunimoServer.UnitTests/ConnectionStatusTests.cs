@@ -105,11 +105,16 @@ public class ConnectionStatusTests
         SteamSessionState.Connected,
         ConnectionStatusCode.Starting
     )]
+    // GOG version: no Steam session, so only the lobby counts.
+    [InlineData(true, false, GalaxyLobbyState.Connected, null, ConnectionStatusCode.Ready)]
+    [InlineData(true, false, GalaxyLobbyState.Recovering, null, ConnectionStatusCode.Reconnecting)]
+    [InlineData(false, false, GalaxyLobbyState.Recovering, null, ConnectionStatusCode.Reconnecting)]
+    [InlineData(false, false, GalaxyLobbyState.Down, null, ConnectionStatusCode.Starting)]
     public void ComputeDerivesTheContractRow(
         bool codePresent,
         bool relayReady,
         GalaxyLobbyState? galaxy,
-        SteamSessionState steam,
+        SteamSessionState? steam,
         ConnectionStatusCode expected
     )
     {
@@ -124,11 +129,16 @@ public class ConnectionStatusTests
             null,
             .. Enum.GetValues<GalaxyLobbyState>().Cast<GalaxyLobbyState?>(),
         ];
+        SteamSessionState?[] sessions =
+        [
+            null,
+            .. Enum.GetValues<SteamSessionState>().Cast<SteamSessionState?>(),
+        ];
         var combos =
             from codePresent in new[] { false, true }
             from relayReady in new[] { false, true }
             from galaxy in lobbies
-            from steam in Enum.GetValues<SteamSessionState>()
+            from steam in sessions
             select (codePresent, relayReady, galaxy, steam);
         foreach (var (codePresent, relayReady, galaxy, steam) in combos)
         {

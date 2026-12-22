@@ -49,7 +49,7 @@ public class ServerStatus
     public int MaxPlayers { get; set; }
 
     /// <summary>
-    /// The invite code to hand to players (S-prefixed, universal). Present whenever a Galaxy lobby
+    /// The invite code to hand to players (S-prefixed, universal; starts with G on the GOG version). Present whenever a Galaxy lobby
     /// exists — GOG clients join it immediately; Steam clients join once <see cref="SteamRelayReady"/>
     /// is true. Null when no lobby exists yet. The G-code is never exposed.
     /// </summary>
@@ -61,11 +61,11 @@ public class ServerStatus
     /// </summary>
     public bool SteamRelayReady { get; set; }
 
-    /// <summary>Galaxy lobby state: "connected" | "recovering" | "down". Null when Steam auth is not configured.</summary>
+    /// <summary>Galaxy lobby state: "connected" | "recovering" | "down". Null when no sign-in is configured.</summary>
     public string? GalaxyLobbyState { get; set; }
 
-    /// <summary>Steam GameServer session state: "connected" | "lost".</summary>
-    public string SteamSessionState { get; set; } = "lost";
+    /// <summary>Steam GameServer session state: "connected" | "lost". Null on the GOG version.</summary>
+    public string? SteamSessionState { get; set; } = "lost";
 
     /// <summary>Sidecar auth/token health: "unknown" (no poll has reached the sidecar yet) | "ok" | "expiring" | "unavailable". Null when Steam auth is not configured.</summary>
     public string? AuthReadiness { get; set; }
@@ -402,10 +402,10 @@ public class HealthResponse
     // restart:unless-stopped + the deploy `grep unhealthy` gate would restart it on a transient
     // Galaxy/Steam blip.
 
-    /// <summary>Steam GameServer session state: "connected" | "lost".</summary>
-    public string SteamSessionState { get; set; } = "lost";
+    /// <summary>Steam GameServer session state: "connected" | "lost". Null on the GOG version.</summary>
+    public string? SteamSessionState { get; set; } = "lost";
 
-    /// <summary>Galaxy lobby state: "connected" | "recovering" | "down". Null when Steam auth is not configured.</summary>
+    /// <summary>Galaxy lobby state: "connected" | "recovering" | "down". Null when no sign-in is configured.</summary>
     public string? GalaxyLobbyState { get; set; }
 
     /// <summary>Whether Steam clients can join using the code yet (the Galaxy lobby carries the relay stamp).</summary>
@@ -2826,7 +2826,7 @@ public partial class ApiService : ModService
 
         // The invite code mirrors the live Galaxy lobby (the mod's static properties, not the file).
         // It is shown whenever a lobby exists; SteamRelayReady reports whether Steam clients can use it
-        // right now. The G-code is never exposed.
+        // right now.
         // One snapshot of the signals feeds both the raw fields and the derived code, so a response
         // never carries a code that disagrees with its own signals.
         var inviteCode = InviteCodes.Joinable;

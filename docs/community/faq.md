@@ -8,7 +8,7 @@ description: Frequently asked questions about JunimoServer — cost, saves, play
 
 ### Is JunimoServer free?
 
-Yes. JunimoServer is open-source and free to use. You need to own a copy of Stardew Valley on Steam (the server downloads game files using your Steam account).
+Yes. JunimoServer is open-source and free to use. You need to own a copy of Stardew Valley on Steam (the server downloads game files using your Steam account) or [on GOG](/admins/quick-start/gog).
 
 ### Can I use my existing save?
 

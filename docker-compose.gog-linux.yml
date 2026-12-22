@@ -1,0 +1,17 @@
+# GOG server for Linux. Opens UDP ports so players can connect directly.
+
+services:
+  server:
+    extends:
+      file: docker-compose.gog.yml
+      service: server
+    depends_on: !reset {}
+    sysctls:
+      net.ipv4.ip_local_port_range: "${GALAXY_PORT_MIN:-24700} ${GALAXY_PORT_MAX:-24731}"
+    ports:
+      - "0.0.0.0:${GALAXY_PORT_MIN:-24700}-${GALAXY_PORT_MAX:-24731}:${GALAXY_PORT_MIN:-24700}-${GALAXY_PORT_MAX:-24731}/udp"
+
+volumes:
+  game-data-gog:
+  comet-data:
+  saves:

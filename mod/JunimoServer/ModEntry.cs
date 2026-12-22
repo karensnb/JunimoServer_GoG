@@ -61,6 +61,16 @@ internal class ModEntry : Mod
 
     public override void Entry(IModHelper helper)
     {
+        // Stop here if the image and the game version do not match.
+        var storeMismatch = GameStoreSetting.DescribeMismatch(
+            Environment.GetEnvironmentVariable(GameStoreSetting.EnvVar)
+        );
+        if (storeMismatch != null)
+        {
+            Monitor.Log(storeMismatch, LogLevel.Error);
+            Environment.Exit(1);
+        }
+
         _bootStopwatch = System.Diagnostics.Stopwatch.StartNew();
 
         // Check for fail-fast mode (used in E2E testing)

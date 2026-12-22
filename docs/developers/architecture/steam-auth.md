@@ -181,10 +181,10 @@ one code a display maps to text:
 
 | Field | Meaning |
 |-------|---------|
-| `inviteCode` | The universal S-code, or null when no Galaxy lobby exists |
+| `inviteCode` | The universal S-code (G-code on the GOG build), or null when no Galaxy lobby exists |
 | `steamRelayReady` | Whether Steam clients can join using the code yet (the Galaxy lobby carries the relay stamp) |
-| `galaxyLobbyState` | `connected` \| `recovering` \| `down` (null when Steam auth is not configured) |
-| `steamSessionState` | `connected` \| `lost` — the Steam GameServer session |
+| `galaxyLobbyState` | `connected` \| `recovering` \| `down` (null when neither Steam auth nor the GOG build is configured) |
+| `steamSessionState` | `connected` \| `lost` — the Steam GameServer session (null on the GOG build) |
 | `authReadiness` | `unknown` \| `ok` \| `expiring` \| `unavailable` — sidecar token health; `unknown` until the first poll reaches the sidecar (null when Steam auth is not configured) |
 | `connectionStatusCode` | `/status` only: `ready` \| `steamRelayPending` \| `reconnecting` \| `starting` \| `steamSessionDown` \| `inviteUnavailable` — whether the code is usable and by whom, derived from the signals above by `ConnectionStatus.Compute` (values in the [API reference](/developers/api/introduction#invite-code-status)) |
 
